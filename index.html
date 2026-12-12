@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090910"><meta name="description" content="PROJECT K — your real-life RPG development system">
 <link rel="manifest" href="manifest.webmanifest">
-<title>PROJECT K — Awakening System v1.1</title>
+<title>PROJECT K — System Evolution v1.3</title>
 <style>
 :root{--bg:#090910;--panel:#12121d;--panel2:#191927;--line:#2c2b40;--purple:#a78bfa;--cyan:#67e8f9;--muted:#a6a3bb;--white:#f5f3ff;--green:#6ee7b7;--gold:#fcd34d;--red:#fb7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#29204a 0%,var(--bg) 48%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -36,12 +36,27 @@ input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:
 .progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:12px}
 .rank-chip{display:inline-block;border:1px solid #8b5cf688;border-radius:7px;padding:4px 7px;color:#d8b4fe;font-size:10px;font-weight:800;letter-spacing:1px}
 
+
+.v13-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.v13-tile{background:#171725;border:1px solid var(--line);border-radius:13px;padding:12px}
+.v13-tile strong{display:block;font-size:20px;color:var(--cyan)}
+.v13-tile small{display:block;color:var(--muted);font-size:10px;letter-spacing:.7px;margin-top:3px}
+.generated{border:1px solid #514074;background:#191629;border-radius:12px;padding:12px;margin:9px 0}
+.generated p{font-size:11px;color:var(--muted);margin:5px 0 10px}
+.stat-upgrade{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.stat-upgrade button{padding:5px 9px;font-size:12px}
+.title-chip{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;margin:4px;border:1px solid var(--line);border-radius:9px;background:#171725;font-size:11px}
+.title-chip.active{border-color:var(--gold);color:var(--gold)}
+.chapter{padding:13px;border:1px solid var(--line);border-radius:12px;margin:9px 0;background:#171725}
+.chapter.done{border-color:#397c68;background:#14231f}
+@media(max-width:380px){.v13-grid{grid-template-columns:1fr}.brand{font-size:25px}}
+
 </style>
 </head>
 <body>
-<header><div class="eyebrow">PLAYER DEVELOPMENT SYSTEM · v1.1</div><div class="brand">PROJECT <span style="color:var(--purple)">K</span></div><div class="subtitle">YOUR LIFE. YOUR LEVEL. YOUR RULES.</div></header>
+<header><div class="eyebrow">PLAYER DEVELOPMENT SYSTEM · v1.3</div><div class="brand">PROJECT <span style="color:var(--purple)">K</span></div><div class="subtitle">YOUR LIFE. YOUR LEVEL. YOUR RULES.</div></header>
 <nav id="nav">
-<button class="active" data-tab="home"><b>⌂</b>HOME</button><button data-tab="quests"><b>☷</b>QUESTS</button><button data-tab="skills"><b>✧</b>SKILLS</button><button data-tab="boss"><b>♜</b>BOSS</button><button data-tab="stats"><b>▥</b>STATS</button><button data-tab="more"><b>⚙</b>MORE</button>
+<button class="active" data-tab="home"><b>⌂</b>HOME</button><button data-tab="quests"><b>☷</b>QUESTS</button><button data-tab="skills"><b>✧</b>SKILLS</button><button data-tab="boss"><b>♜</b>BOSS</button><button data-tab="stats"><b>▥</b>STATS</button><button data-tab="system"><b>✦</b>SYSTEM</button><button data-tab="more"><b>⚙</b>MORE</button>
 </nav>
 <main>
 <section id="home" class="section active">
@@ -79,19 +94,51 @@ input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:
 <section id="quests" class="section">
 <div class="row"><h2>Daily Quest Board</h2><span class="pill">RESET: LOCAL MIDNIGHT</span></div><div class="card"><div class="row"><span class="muted tiny">DAILY COMPLETION</span><strong id="questProgress">0%</strong></div><div class="bar"><span id="questFill"></span></div><div id="questList"></div></div>
 <div class="card"><h2>Create Custom Mission</h2><label>MISSION NAME</label><input id="missionName" placeholder="e.g. Revise calculus formulas"><div class="formrow"><div><label>XP REWARD (5–100)</label><input id="missionXP" type="number" min="5" max="100" value="25"></div><div><label>ATTRIBUTE</label><select id="missionStat"><option>INT</option><option>STR</option><option>DIS</option><option>FOC</option><option>OBS</option><option>SOC</option><option>STRAT</option></select></div></div><button class="primary" onclick="addMission()">＋ ADD MISSION</button></div>
+
+<div class="card"><div class="row"><h2>Quest Generator</h2><span class="pill">NEW · v1.3</span></div>
+<p class="tiny muted">Generate practical mission ideas for study, fitness, focus and personal growth. Choose only what fits your day.</p>
+<button class="primary" onclick="generateQuests()">✦ GENERATE QUEST IDEAS</button>
+<div id="generatedQuests"><div class="empty">Your mission ideas will appear here.</div></div>
+</div>
 </section>
-<section id="skills" class="section"><h2>Player Status & Skill Tree</h2><div class="card"><div class="row"><div><div class="tiny muted">PLAYER LEVEL</div><div class="level" id="skillLevel">01</div></div><div style="text-align:right"><div class="tiny muted">AVAILABLE SKILL POINTS</div><div class="level" id="points">0</div></div></div></div><div class="statgrid" id="statGrid"></div><div class="card"><h2>Skill Tree</h2><div id="skillTree"></div></div></section>
+<section id="skills" class="section"><h2>Player Status & Skill Tree</h2><div class="card"><div class="row"><div><div class="tiny muted">PLAYER LEVEL</div><div class="level" id="skillLevel">01</div></div><div style="text-align:right"><div class="tiny muted">UNSPENT SKILL POINTS</div><div class="level" id="points">0</div></div></div><p class="tiny muted">Earn 1 skill point for every 200 lifetime XP. Spend points to improve attributes or unlock skills.</p></div><div class="statgrid" id="statGrid"></div><div class="card"><h2>Skill Tree</h2><div id="skillTree"></div></div></section>
 <section id="boss" class="section"><h2>Boss Battles</h2><div class="notice">Boss battles are milestone challenges, not punishments. Choose a meaningful goal and complete it at your own pace.</div><div class="card"><h3>WEEKLY BOSS · FOUNDATION BUILDER</h3><p class="muted tiny">Complete 5 focused study sessions this week.</p><div class="bar"><span id="bossFill"></span></div><div class="row" style="margin:9px 0"><span class="tiny muted" id="bossText">0 / 5 sessions</span><span class="xp">REWARD: 150 XP</span></div><button class="primary" onclick="bossProgress()">＋ LOG STUDY SESSION</button></div><div class="card"><h2>Custom Boss Battle</h2><label>BOSS / MILESTONE NAME</label><input id="bossName" placeholder="e.g. Complete Unit 1 revision"><label>SUCCESS CONDITION</label><input id="bossGoal" placeholder="e.g. Finish 3 practice sets"><button class="primary" onclick="addBoss()">CREATE BOSS</button><div id="customBosses"></div></div></section>
 <section id="stats" class="section"><h2>Statistics & Achievements</h2><div class="card"><div class="statgrid"><div class="stat"><strong id="allTime">0</strong><small>LIFETIME XP</small></div><div class="stat"><strong id="completedAll">0</strong><small>QUESTS CLEARED</small></div><div class="stat"><strong id="daysActive">0</strong><small>ACTIVE DAYS</small></div><div class="stat"><strong id="bossWins">0</strong><small>BOSSES CLEARED</small></div></div></div><div class="card"><h2>Achievements</h2><div id="achievements"></div></div><div class="card"><h2>Recent Activity</h2><div id="activity"></div></div></section>
+
+<section id="system" class="section">
+ <h2>System Evolution · v1.3</h2>
+ <div class="card">
+  <div class="row"><h2>Weekly Intelligence Report</h2><span class="pill">LAST 7 DAYS</span></div>
+  <div class="v13-grid">
+   <div class="v13-tile"><strong id="weeklyXP">0</strong><small>XP EARNED</small></div>
+   <div class="v13-tile"><strong id="weeklyDays">0/7</strong><small>ACTIVE DAYS</small></div>
+   <div class="v13-tile"><strong id="weeklyActions">0</strong><small>LOGGED ACTIONS</small></div>
+   <div class="v13-tile"><strong id="weeklyLevel">01</strong><small>CURRENT LEVEL</small></div>
+  </div>
+  <p class="tiny muted" id="weeklyInsight">Your report will update as you complete missions.</p>
+ </div>
+ <div class="card">
+  <div class="row"><h2>Campaign Mode</h2><span class="pill">LONG-TERM PATH</span></div>
+  <p class="tiny muted">Clear milestones at your own pace. Campaigns never expire.</p>
+  <div id="campaignList"></div>
+ </div>
+ <div class="card">
+  <div class="row"><h2>Achievement Archive</h2><span class="pill">MILESTONES</span></div>
+  <div id="achievementArchive"></div>
+  <h3 style="margin-top:15px">PLAYER TITLES</h3>
+  <div id="titleList"></div>
+ </div>
+</section>
+
 <section id="more" class="section"><h2>System Settings</h2><div class="card"><h2>Reward Shop</h2><p class="tiny muted">Spend K-Coins on rewards you choose in real life.</p><div id="shop"></div><label>ADD YOUR OWN REWARD</label><input id="rewardName" placeholder="e.g. One episode of a show"><div class="formrow"><div><label>COIN COST</label><input id="rewardCost" type="number" min="1" value="30"></div><div style="display:flex;align-items:end"><button class="primary" style="width:100%;margin-bottom:10px" onclick="addReward()">ADD REWARD</button></div></div></div>
 <div class="card"><h2>Reminders</h2><div class="notice">Notifications work when permission is granted and the app/browser supports them. Scheduled alerts while the app is fully closed are not guaranteed in this offline-first version.</div><label>REMINDER TEXT</label><input id="reminderText" placeholder="Time for your GATE study quest"><label>REMINDER TIME</label><input id="reminderTime" type="time"><button class="primary" onclick="setReminder()">SAVE REMINDER</button><div id="reminderList"></div></div>
 <div class="card"><h2>Data & Backup</h2><p class="tiny muted">Your data stays in this browser on this device. Export a backup regularly.</p><button class="ghost" onclick="exportData()">EXPORT BACKUP</button> <button class="ghost" onclick="document.getElementById('importFile').click()">IMPORT BACKUP</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"><p><button class="ghost" onclick="resetData()">RESET ALL DATA</button></p></div>
-<div class="tiny muted" style="text-align:center;padding:10px">PROJECT K v1.1 · LOCAL-FIRST · BUILD YOUR REAL STATS</div></section>
+<div class="tiny muted" style="text-align:center;padding:10px">PROJECT K v1.3 · LOCAL-FIRST · BUILD YOUR REAL STATS</div></section>
 </main><div id="toast"></div>
 <script>
 const KEY='projectK_v1_data';
-const defaults=()=>({profile:{name:'PLAYER ONE',avatar:'🧑‍🚀'},xp:0,coins:0,completed:0,days:{},history:[],missions:[{id:'q1',name:'GATE focused study',xp:50,stat:'INT'},{id:'q2',name:'Planned physical activity',xp:30,stat:'STR'},{id:'q3',name:'Read or learn something',xp:20,stat:'INT'},{id:'q4',name:'Mindful observation',xp:15,stat:'OBS'},{id:'q5',name:'Daily review & plan',xp:15,stat:'DIS'}],done:{},stats:{STR:1,INT:1,DIS:1,FOC:1,OBS:1,SOC:1,STRAT:1},unlocked:[],bossCount:0,bossWeek:0,bosses:[],rewards:[{name:'Short entertainment break',cost:20},{name:'Favourite snack / treat',cost:35},{name:'Hobby time',cost:45}],reminders:[],activity:[]});
-let data;try{data={...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')};data.profile={...defaults().profile,...(data.profile||{})}}catch(e){data=defaults()}
+const defaults=()=>({profile:{name:'PLAYER ONE',avatar:'🧑‍🚀'},xp:0,coins:0,completed:0,days:{},history:[],missions:[{id:'q1',name:'GATE focused study',xp:50,stat:'INT'},{id:'q2',name:'Planned physical activity',xp:30,stat:'STR'},{id:'q3',name:'Read or learn something',xp:20,stat:'INT'},{id:'q4',name:'Mindful observation',xp:15,stat:'OBS'},{id:'q5',name:'Daily review & plan',xp:15,stat:'DIS'}],done:{},stats:{STR:1,INT:1,DIS:1,FOC:1,OBS:1,SOC:1,STRAT:1},unlocked:[],spentSkillPoints:0,titlesUnlocked:[],activeTitle:'Awakened',campaignCleared:[],bossCount:0,bossWeek:0,bosses:[],rewards:[{name:'Short entertainment break',cost:20},{name:'Favourite snack / treat',cost:35},{name:'Hobby time',cost:45}],reminders:[],activity:[]});
+let data;try{data={...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')};data.profile={...defaults().profile,...(data.profile||{})};data.stats={...defaults().stats,...(data.stats||{})};data.spentSkillPoints=Number(data.spentSkillPoints)||0;data.titlesUnlocked=Array.isArray(data.titlesUnlocked)?data.titlesUnlocked:[];data.campaignCleared=Array.isArray(data.campaignCleared)?data.campaignCleared:[]}catch(e){data=defaults()}
 const todayKey=()=>new Date().toLocaleDateString('en-CA');let today=todayKey();if(!data.done[today])data.done[today]=[];
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
@@ -102,7 +149,82 @@ function addMission(){let name=document.getElementById('missionName').value.trim
 function showTab(t){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===t));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));render();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 const skillDefs=[['INT','Aerospace Foundations','Complete 5 intelligence quests',5],['FOC','Deep Focus','Complete 10 focus/study quests',10],['STR','Physical Foundation','Complete 5 strength quests',5],['OBS','Sharp Observer','Complete 5 observation quests',5],['SOC','Clear Communicator','Complete 5 social quests',5],['STRAT','Strategic Thinker','Complete 5 strategy quests',5],['DIS','Consistency Core','Complete 10 discipline quests',10]];
-function unlockSkill(i){let s=skillDefs[i];if(data.unlocked.includes(i))return;if(data.completed<s[3])return toast('Complete more quests to unlock');data.unlocked.push(i);data.xp+=25;data.coins+=5;toast('SKILL UNLOCKED · +25 XP');save()}
+function unlockSkill(i){let s=skillDefs[i];if(data.unlocked.includes(i))return;if(availablePoints()<1)return toast('Earn 200 XP for a skill point');if(data.completed<s[3])return toast('Complete '+s[3]+' quests to meet this skill requirement');data.spentSkillPoints=(data.spentSkillPoints||0)+1;data.unlocked.push(i);data.xp+=25;data.coins+=5;toast('SKILL UNLOCKED · +25 XP');save()}
+
+let generatedQuests=[];
+const questIdeas=[
+ ['Solve 5 aerospace or mathematics problems',35,'INT'],
+ ['Revise one topic and write a 5-line summary',30,'INT'],
+ ['Complete a short planned workout or mobility session',25,'STR'],
+ ['Spend 10 minutes observing and noting details',20,'OBS'],
+ ['Complete one focused 25-minute study block',30,'FOC'],
+ ['Plan tomorrow in 5 clear bullet points',20,'DIS'],
+ ['Explain one concept in simple words',25,'SOC'],
+ ['Compare two solutions and choose the more effective one',30,'STRAT'],
+ ['Read 5 pages of a useful book',20,'INT'],
+ ['Organise your study notes for one topic',20,'DIS']
+];
+function availablePoints(){return Math.max(0,Math.floor((Number(data.xp)||0)/200)-(Number(data.spentSkillPoints)||0))}
+function spendPoint(stat){
+ if(availablePoints()<1)return toast('NO SKILL POINTS AVAILABLE');
+ if(!Object.prototype.hasOwnProperty.call(data.stats,stat))return;
+ data.spentSkillPoints=(data.spentSkillPoints||0)+1;
+ data.stats[stat]=(data.stats[stat]||1)+1;
+ save();toast(stat+' ATTRIBUTE INCREASED');
+}
+function generateQuests(){
+ const pool=[...questIdeas];generatedQuests=[];
+ while(pool.length&&generatedQuests.length<3){const i=Math.floor(Math.random()*pool.length);generatedQuests.push(pool.splice(i,1)[0])}
+ document.getElementById('generatedQuests').innerHTML=generatedQuests.map((q,i)=>`<div class="generated"><div class="row"><strong>${esc(q[0])}</strong><span class="xp">+${q[1]} XP</span></div><p>${q[2]} · Optional mission idea</p><button class="ghost" onclick="addGeneratedQuest(${i})">＋ ADD TO QUESTS</button></div>`).join('');
+}
+function addGeneratedQuest(i){
+ const q=generatedQuests[i];if(!q)return;
+ data.missions.push({id:'g'+Date.now()+i,name:q[0],xp:q[1],stat:q[2]});
+ generatedQuests.splice(i,1);
+ document.getElementById('generatedQuests').innerHTML=generatedQuests.map((x,j)=>`<div class="generated"><div class="row"><strong>${esc(x[0])}</strong><span class="xp">+${x[1]} XP</span></div><p>${x[2]} · Optional mission idea</p><button class="ghost" onclick="addGeneratedQuest(${j})">＋ ADD TO QUESTS</button></div>`).join('')||'<div class="empty">All generated ideas handled. Generate more whenever you like.</div>';
+ save();toast('QUEST ADDED TO YOUR BOARD');
+}
+const campaignDefs=[
+ {id:'foundation',name:'CHAPTER 1 · FOUNDATION',desc:'Complete 5 quests to establish your foundation.',test:()=>data.completed>=5,progress:()=>Math.min(5,data.completed)+'/5 quests'},
+ {id:'momentum',name:'CHAPTER 2 · MOMENTUM',desc:'Earn 500 lifetime XP through consistent actions.',test:()=>data.xp>=500,progress:()=>Math.min(500,data.xp)+'/500 XP'},
+ {id:'specialist',name:'CHAPTER 3 · SPECIALIZATION',desc:'Unlock 2 skills and begin shaping your strengths.',test:()=>data.unlocked.length>=2,progress:()=>Math.min(2,data.unlocked.length)+'/2 skills'},
+ {id:'consistency',name:'CHAPTER 4 · CONSISTENCY',desc:'Build a record of 7 active days. They do not need to be consecutive.',test:()=>Object.keys(data.days||{}).length>=7,progress:()=>Math.min(7,Object.keys(data.days||{}).length)+'/7 active days'},
+ {id:'mastery',name:'CHAPTER 5 · MASTERY',desc:'Reach player level 10.',test:()=>level()>=10,progress:()=>Math.min(10,level())+'/10 levels'}
+];
+const achievementDefs=[
+ {id:'first',name:'FIRST AWAKENING',desc:'Clear your first quest.',test:()=>data.completed>=1,title:'Newly Awakened'},
+ {id:'ten',name:'TEN QUESTS',desc:'Clear 10 quests.',test:()=>data.completed>=10,title:'Quest Taker'},
+ {id:'twentyfive',name:'QUARTER CENTURY',desc:'Clear 25 quests.',test:()=>data.completed>=25,title:'Reliable'},
+ {id:'xp1000',name:'THOUSAND XP',desc:'Earn 1,000 lifetime XP.',test:()=>data.xp>=1000,title:'Rising Star'},
+ {id:'days3',name:'RETURNING PLAYER',desc:'Be active on 3 different days.',test:()=>Object.keys(data.days||{}).length>=3,title:'Consistent'},
+ {id:'days7',name:'ONE-WEEK RECORD',desc:'Be active on 7 different days.',test:()=>Object.keys(data.days||{}).length>=7,title:'Steady Force'},
+ {id:'skill1',name:'FIRST SKILL',desc:'Unlock your first skill.',test:()=>data.unlocked.length>=1,title:'Skill Seeker'},
+ {id:'skill3',name:'SKILL COLLECTOR',desc:'Unlock 3 skills.',test:()=>data.unlocked.length>=3,title:'Specialist'},
+ {id:'boss1',name:'BOSS CLEAR',desc:'Clear your first boss challenge.',test:()=>(data.bossWins||0)>=1,title:'Boss Breaker'}
+];
+function claimCampaign(id){
+ const c=campaignDefs.find(x=>x.id===id);if(!c||data.campaignCleared.includes(id)||!c.test())return;
+ data.campaignCleared.push(id);award(100,'STRAT','Campaign cleared: '+c.name);data.coins+=25;save();toast('CHAPTER CLEARED · +100 XP · +25 COINS');
+}
+function equipTitle(t){if(!data.titlesUnlocked.includes(t))return;data.activeTitle=t;save();toast('TITLE EQUIPPED')}
+function renderV13(){
+ const now=new Date(),cut=new Date(now);cut.setDate(cut.getDate()-6);cut.setHours(0,0,0,0);
+ const activeKeys=Object.keys(data.days||{}).filter(k=>{const d=new Date(k+'T00:00:00');return !isNaN(d)&&d>=cut&&d<=now});
+ const recent=(data.activity||[]).filter(a=>{const d=new Date(a.date);return !isNaN(d)&&d>=cut&&d<=now});
+ const wxp=recent.reduce((n,a)=>n+(Number(a.xp)||0),0);
+ document.getElementById('weeklyXP').textContent=wxp;
+ document.getElementById('weeklyDays').textContent=activeKeys.length+'/7';
+ document.getElementById('weeklyActions').textContent=recent.length;
+ document.getElementById('weeklyLevel').textContent=String(level()).padStart(2,'0');
+ document.getElementById('weeklyInsight').textContent=recent.length?'Your recent activity is recorded. Keep the pace realistic and protect your rest.':'A fresh week is a chance to begin with one manageable mission.';
+ document.getElementById('campaignList').innerHTML=campaignDefs.map(c=>{const done=data.campaignCleared.includes(c.id);const ready=c.test();return `<div class="chapter ${done?'done':''}"><div class="row"><strong>${c.name}</strong><span class="pill">${done?'CLEARED':ready?'READY':'IN PROGRESS'}</span></div><p class="tiny muted">${c.desc}</p><div class="row"><span class="tiny muted">${c.progress()}</span>${done?'<span class="xp">COMPLETE</span>':`<button class="${ready?'primary':'ghost'}" ${ready?'':'disabled'} onclick="claimCampaign('${c.id}')">${ready?'CLAIM REWARD':'LOCKED'}</button>`}</div></div>`}).join('');
+ const unlocked=achievementDefs.filter(a=>a.test());
+ unlocked.forEach(a=>{if(!data.titlesUnlocked.includes(a.title))data.titlesUnlocked.push(a.title)});
+ document.getElementById('achievementArchive').innerHTML=achievementDefs.map(a=>{const ok=a.test();return `<div class="item"><div style="flex:1"><strong>${ok?'✦':'◇'} ${a.name}</strong><div class="tiny muted">${a.desc}</div></div><span class="pill">${ok?'UNLOCKED':'LOCKED'}</span></div>`}).join('');
+ const titles=['Awakened',...data.titlesUnlocked.filter(t=>t!=='Awakened')];
+ document.getElementById('titleList').innerHTML=titles.map(t=>`<button class="title-chip ${data.activeTitle===t?'active':''}" onclick="equipTitle('${esc(t)}')">${data.activeTitle===t?'✓ ':''}${esc(t)}</button>`).join('');
+}
+
 function bossProgress(){let wk=Math.floor(Date.now()/604800000);if(data.bossWeek!==wk){data.bossWeek=wk;data.bossCount=0}if(data.bossCount>=5)return toast('WEEKLY BOSS ALREADY CLEARED');data.bossCount++;if(data.bossCount===5){award(150,'INT','Weekly Boss defeated');data.bossWins=(data.bossWins||0)+1}save()}
 function addBoss(){let n=document.getElementById('bossName').value.trim(),g=document.getElementById('bossGoal').value.trim();if(!n||!g)return toast('Enter boss and success condition');data.bosses.push({name:n,goal:g,done:false});save();document.getElementById('bossName').value='';document.getElementById('bossGoal').value=''}
 function finishBoss(i){if(data.bosses[i].done)return;data.bosses[i].done=true;award(100,'STRAT',data.bosses[i].name);data.bossWins=(data.bossWins||0)+1;save()}
@@ -130,16 +252,16 @@ document.getElementById('avatarDisplay').textContent=data.profile.avatar||'🧑�
 document.getElementById('playerNameDisplay').textContent=data.profile.name||'PLAYER ONE';
 document.getElementById('playerNameInput').value=data.profile.name||'PLAYER ONE';
 document.querySelectorAll('.avatar-choice').forEach(b=>b.classList.toggle('selected',b.textContent.trim()===(data.profile.avatar||'🧑‍🚀')));
-document.getElementById('characterMeta').textContent=r[0]+'-RANK · '+r[1];
+document.getElementById('characterMeta').textContent=r[0]+'-RANK · '+r[1]+' · '+(data.activeTitle||'AWAKENED').toUpperCase();
 const rankBounds={'E':[1,3],'D':[3,7],'C':[7,12],'B':[12,20],'A':[20,30],'S':[30,40]};
 const bounds=rankBounds[r[0]]||[30,40],rankPct=Math.max(0,Math.min(100,((level()-bounds[0])/(bounds[1]-bounds[0]))*100));
 document.getElementById('rankProgressText').textContent=Math.round(rankPct)+'%';
 document.getElementById('rankProgressFill').style.width=rankPct+'%';
 document.getElementById('rankBig').textContent=r[0];document.getElementById('rankName').textContent=r[1];document.getElementById('level').textContent=String(level()).padStart(2,'0');document.getElementById('skillLevel').textContent=String(level()).padStart(2,'0');document.getElementById('totalxp').textContent=data.xp+' TOTAL XP';document.getElementById('xptext').textContent=(data.xp%100)+' / 100 XP';document.getElementById('xpfill').style.width=(data.xp%100)+'%';document.getElementById('today').textContent=new Date().toLocaleDateString();document.getElementById('doneCount').textContent=done.length+'/'+data.missions.length;document.getElementById('todayXP').textContent=todayXP;document.getElementById('coins').textContent=data.coins;document.getElementById('streak').textContent=Object.keys(data.days).length;document.getElementById('questProgress').textContent=Math.round(done.length/Math.max(1,data.missions.length)*100)+'%';document.getElementById('questFill').style.width=(done.length/Math.max(1,data.missions.length)*100)+'%';
 let qhtml=data.missions.map(m=>`<div class="quest"><input type="checkbox" ${done.includes(m.id)?'checked':''} onchange="complete('${m.id}')" ${done.includes(m.id)?'disabled':''}><div class="questinfo"><strong>${esc(m.name)}</strong><small>${m.stat} · ${done.includes(m.id)?'CLEARED':'AVAILABLE'}</small></div><span class="xp">+${m.xp} XP</span></div>`).join('');document.getElementById('questList').innerHTML=qhtml||'<div class="empty">No missions yet.</div>';document.getElementById('homeQuests').innerHTML=data.missions.slice(0,3).map(m=>`<div class="quest"><div class="questinfo"><strong>${esc(m.name)}</strong><small>${done.includes(m.id)?'CLEARED':'PENDING'}</small></div><span class="xp">+${m.xp} XP</span></div>`).join('');
-document.getElementById('statGrid').innerHTML=Object.entries(data.stats).map(([k,v])=>`<div class="stat"><strong>${v}</strong><small>${k}</small></div>`).join('');document.getElementById('points').textContent=Math.floor(data.xp/200);document.getElementById('skillTree').innerHTML=skillDefs.map((s,i)=>`<div class="skill ${data.unlocked.includes(i)?'':'locked'}"><div class="row"><strong>${s[1]}</strong><span class="pill">${s[0]}</span></div><p>${s[2]}</p><button class="${data.unlocked.includes(i)?'ghost':'primary'}" ${data.unlocked.includes(i)?'disabled':''} onclick="unlockSkill(${i})">${data.unlocked.includes(i)?'UNLOCKED':'UNLOCK · '+s[3]+' QUESTS'}</button></div>`).join('');
+document.getElementById('statGrid').innerHTML=Object.entries(data.stats).map(([k,v])=>`<div class="stat"><strong>${v}</strong><small>${k}</small><div class="stat-upgrade"><span class="tiny muted">Attribute</span><button class="ghost" ${availablePoints()<1?'disabled':''} onclick="spendPoint('${k}')">＋ 1</button></div></div>`).join('');document.getElementById('points').textContent=availablePoints();document.getElementById('skillTree').innerHTML=skillDefs.map((s,i)=>`<div class="skill ${data.unlocked.includes(i)?'':'locked'}"><div class="row"><strong>${s[1]}</strong><span class="pill">${s[0]}</span></div><p>${s[2]} · Cost: 1 skill point</p><button class="${data.unlocked.includes(i)?'ghost':'primary'}" ${data.unlocked.includes(i)?'disabled':''} onclick="unlockSkill(${i})">${data.unlocked.includes(i)?'UNLOCKED':availablePoints()<1?'NEED 1 SKILL POINT':'UNLOCK · '+s[3]+' QUESTS'}</button></div>`).join('');
 let wk=Math.floor(Date.now()/604800000);if(data.bossWeek!==wk){data.bossWeek=wk;data.bossCount=0}document.getElementById('bossFill').style.width=(data.bossCount/5*100)+'%';document.getElementById('bossText').textContent=data.bossCount+' / 5 sessions';document.getElementById('customBosses').innerHTML=data.bosses.map((b,i)=>`<div class="item"><div style="flex:1"><strong>${esc(b.name)}</strong><div class="tiny muted">${esc(b.goal)}</div></div><button ${b.done?'disabled':''} onclick="finishBoss(${i})">${b.done?'CLEARED':'CLEAR'}</button></div>`).join('');
-document.getElementById('allTime').textContent=data.xp;document.getElementById('completedAll').textContent=data.completed;document.getElementById('daysActive').textContent=Object.keys(data.days).length;document.getElementById('bossWins').textContent=data.bossWins||0;let ach=[['FIRST AWAKENING',data.completed>=1],['TEN QUESTS CLEARED',data.completed>=10],['LEVEL 5',level()>=5],['FIRST BOSS', (data.bossWins||0)>=1],['1000 XP',data.xp>=1000]];document.getElementById('achievements').innerHTML=ach.map(a=>`<span class="badge" style="opacity:${a[1]?1:.35}">${a[1]?'✦':'◇'} ${a[0]}</span>`).join('');document.getElementById('activity').innerHTML=data.activity.slice(0,8).map(a=>`<div class="item"><div style="flex:1"><strong>${esc(a.text)}</strong><div class="tiny muted">${esc(a.date)}</div></div><span class="xp">${a.xp?'+'+a.xp+' XP':'REWARD'}</span></div>`).join('')||'<div class="empty">Your activity log will appear here.</div>';document.getElementById('shop').innerHTML=data.rewards.map((x,i)=>`<div class="item"><div style="flex:1"><strong>${esc(x.name)}</strong><div class="tiny muted">${x.cost} K-Coins</div></div><button onclick="buy(${i})">REDEEM</button></div>`).join('');document.getElementById('reminderList').innerHTML=data.reminders.map(x=>`<div class="item"><div style="flex:1"><strong>${esc(x.time)}</strong><div class="tiny muted">${esc(x.text)}</div></div></div>`).join('')||'<div class="empty">No reminders saved.</div>';}
+document.getElementById('allTime').textContent=data.xp;document.getElementById('completedAll').textContent=data.completed;document.getElementById('daysActive').textContent=Object.keys(data.days).length;document.getElementById('bossWins').textContent=data.bossWins||0;let ach=[['FIRST AWAKENING',data.completed>=1],['TEN QUESTS CLEARED',data.completed>=10],['LEVEL 5',level()>=5],['FIRST BOSS', (data.bossWins||0)>=1],['1000 XP',data.xp>=1000]];document.getElementById('achievements').innerHTML=ach.map(a=>`<span class="badge" style="opacity:${a[1]?1:.35}">${a[1]?'✦':'◇'} ${a[0]}</span>`).join('');document.getElementById('activity').innerHTML=data.activity.slice(0,8).map(a=>`<div class="item"><div style="flex:1"><strong>${esc(a.text)}</strong><div class="tiny muted">${esc(a.date)}</div></div><span class="xp">${a.xp?'+'+a.xp+' XP':'REWARD'}</span></div>`).join('')||'<div class="empty">Your activity log will appear here.</div>';document.getElementById('shop').innerHTML=data.rewards.map((x,i)=>`<div class="item"><div style="flex:1"><strong>${esc(x.name)}</strong><div class="tiny muted">${x.cost} K-Coins</div></div><button onclick="buy(${i})">REDEEM</button></div>`).join('');document.getElementById('reminderList').innerHTML=data.reminders.map(x=>`<div class="item"><div style="flex:1"><strong>${esc(x.time)}</strong><div class="tiny muted">${esc(x.text)}</div></div></div>`).join('')||'<div class="empty">No reminders saved.</div>';renderV13();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
