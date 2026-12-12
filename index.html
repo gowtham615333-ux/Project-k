@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090910"><meta name="description" content="PROJECT K — your real-life RPG development system">
 <link rel="manifest" href="manifest.webmanifest">
-<title>PROJECT K — Awakening System</title>
+<title>PROJECT K — Awakening System v1.1</title>
 <style>
 :root{--bg:#090910;--panel:#12121d;--panel2:#191927;--line:#2c2b40;--purple:#a78bfa;--cyan:#67e8f9;--muted:#a6a3bb;--white:#f5f3ff;--green:#6ee7b7;--gold:#fcd34d;--red:#fb7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#29204a 0%,var(--bg) 48%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -25,15 +25,52 @@ input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:
 .empty{text-align:center;padding:22px;color:var(--muted);font-size:12px}
 #toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:#29203c;border:1px solid #7555a9;padding:10px 16px;border-radius:12px;display:none;z-index:10;font-size:12px}
 @media(min-width:650px){.statgrid{grid-template-columns:repeat(4,1fr)}nav{position:sticky;top:0;bottom:auto;max-width:850px;margin:auto;border:1px solid var(--line);border-radius:15px}main{padding-top:8px}}
+
+.character-card{display:grid;grid-template-columns:92px 1fr;gap:15px;align-items:center;background:linear-gradient(135deg,#21183a,#11111d 65%);border:1px solid #59417f;border-radius:18px;padding:15px;margin:10px 0;position:relative;overflow:hidden}
+.avatar-wrap{width:88px;height:88px;border-radius:22px;background:radial-gradient(circle at 50% 25%,#7051a8,#211b38 65%);border:1px solid #a78bfa88;display:grid;place-items:center;box-shadow:0 0 28px #8b5cf644}
+.avatar{font-size:48px;filter:drop-shadow(0 5px 9px #0009)}
+.char-name{font-size:19px;font-weight:900;letter-spacing:.5px}.char-meta{font-size:10px;color:#b8a7d8;letter-spacing:1.5px;margin-top:3px}
+.rank-track{height:7px;background:#302d43;border-radius:20px;overflow:hidden;margin-top:7px}.rank-track span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#67e8f9);width:0;transition:width .35s}
+.avatar-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.avatar-choice{font-size:22px;padding:7px 10px;background:#171725;border:1px solid var(--line);border-radius:10px}.avatar-choice.selected{border-color:var(--purple);background:#30224b;box-shadow:0 0 14px #8b5cf655}
+.levelup{animation:levelPulse .7s ease}@keyframes levelPulse{0%{filter:brightness(1)}50%{filter:brightness(1.8);box-shadow:0 0 35px #a78bfa88}100%{filter:brightness(1)}}
+.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:12px}
+.rank-chip{display:inline-block;border:1px solid #8b5cf688;border-radius:7px;padding:4px 7px;color:#d8b4fe;font-size:10px;font-weight:800;letter-spacing:1px}
+
 </style>
 </head>
 <body>
-<header><div class="eyebrow">PLAYER DEVELOPMENT SYSTEM · v1.0</div><div class="brand">PROJECT <span style="color:var(--purple)">K</span></div><div class="subtitle">YOUR LIFE. YOUR LEVEL. YOUR RULES.</div></header>
+<header><div class="eyebrow">PLAYER DEVELOPMENT SYSTEM · v1.1</div><div class="brand">PROJECT <span style="color:var(--purple)">K</span></div><div class="subtitle">YOUR LIFE. YOUR LEVEL. YOUR RULES.</div></header>
 <nav id="nav">
 <button class="active" data-tab="home"><b>⌂</b>HOME</button><button data-tab="quests"><b>☷</b>QUESTS</button><button data-tab="skills"><b>✧</b>SKILLS</button><button data-tab="boss"><b>♜</b>BOSS</button><button data-tab="stats"><b>▥</b>STATS</button><button data-tab="more"><b>⚙</b>MORE</button>
 </nav>
 <main>
 <section id="home" class="section active">
+
+<div class="character-card" id="characterCard">
+ <div class="avatar-wrap"><div class="avatar" id="avatarDisplay">🧑‍🚀</div></div>
+ <div>
+  <div class="eyebrow">AWAKENED PLAYER</div>
+  <div class="char-name" id="playerNameDisplay">PLAYER ONE</div>
+  <div class="char-meta" id="characterMeta">E-RANK · BEGINNER</div>
+  <div class="progress-label"><span>RANK EVOLUTION</span><span id="rankProgressText">0%</span></div>
+  <div class="rank-track"><span id="rankProgressFill"></span></div>
+ </div>
+</div>
+<div class="card">
+ <div class="row"><h2>Character Identity</h2><span class="pill">PROFILE</span></div>
+ <label>PLAYER NAME</label><input id="playerNameInput" maxlength="20" placeholder="Enter your player name">
+ <label>CHOOSE YOUR AVATAR</label>
+ <div class="avatar-picker" id="avatarPicker">
+  <button class="avatar-choice selected" onclick="chooseAvatar('🧑‍🚀',this)">🧑‍🚀</button>
+  <button class="avatar-choice" onclick="chooseAvatar('🥷',this)">🥷</button>
+  <button class="avatar-choice" onclick="chooseAvatar('🧙',this)">🧙</button>
+  <button class="avatar-choice" onclick="chooseAvatar('🦊',this)">🦊</button>
+  <button class="avatar-choice" onclick="chooseAvatar('🐺',this)">🐺</button>
+  <button class="avatar-choice" onclick="chooseAvatar('🤖',this)">🤖</button>
+ </div>
+ <button class="primary" style="margin-top:12px" onclick="saveProfile()">SAVE PLAYER PROFILE</button>
+</div>
+
 <div class="hero"><div class="row"><div><div class="eyebrow">CURRENT PLAYER RANK</div><div class="rank" id="rankBig">E</div><div class="tiny muted" id="rankName">AWAKENING</div></div><div style="text-align:right"><div class="tiny muted">PLAYER LEVEL</div><div class="level" id="level">01</div><div class="tiny" id="totalxp">0 TOTAL XP</div></div></div><div style="margin-top:17px" class="row"><span class="tiny muted">LEVEL PROGRESS</span><span class="tiny" id="xptext">0 / 100 XP</span></div><div class="xpbar"><span id="xpfill"></span></div></div>
 <div class="card"><div class="row"><h2>Today's Overview</h2><span class="pill" id="today"></span></div><div class="statgrid"><div class="stat"><strong id="doneCount">0/0</strong><small>QUESTS DONE</small></div><div class="stat"><strong id="todayXP">0</strong><small>XP TODAY</small></div><div class="stat"><strong id="coins">0</strong><small>K-COINS</small></div><div class="stat"><strong id="streak">0</strong><small>ACTIVE DAYS</small></div></div></div>
 <div class="card"><div class="row"><h2>Daily Mission Briefing</h2><button class="ghost" onclick="showTab('quests')">VIEW ALL</button></div><div id="homeQuests"></div></div>
@@ -49,17 +86,17 @@ input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:
 <section id="more" class="section"><h2>System Settings</h2><div class="card"><h2>Reward Shop</h2><p class="tiny muted">Spend K-Coins on rewards you choose in real life.</p><div id="shop"></div><label>ADD YOUR OWN REWARD</label><input id="rewardName" placeholder="e.g. One episode of a show"><div class="formrow"><div><label>COIN COST</label><input id="rewardCost" type="number" min="1" value="30"></div><div style="display:flex;align-items:end"><button class="primary" style="width:100%;margin-bottom:10px" onclick="addReward()">ADD REWARD</button></div></div></div>
 <div class="card"><h2>Reminders</h2><div class="notice">Notifications work when permission is granted and the app/browser supports them. Scheduled alerts while the app is fully closed are not guaranteed in this offline-first version.</div><label>REMINDER TEXT</label><input id="reminderText" placeholder="Time for your GATE study quest"><label>REMINDER TIME</label><input id="reminderTime" type="time"><button class="primary" onclick="setReminder()">SAVE REMINDER</button><div id="reminderList"></div></div>
 <div class="card"><h2>Data & Backup</h2><p class="tiny muted">Your data stays in this browser on this device. Export a backup regularly.</p><button class="ghost" onclick="exportData()">EXPORT BACKUP</button> <button class="ghost" onclick="document.getElementById('importFile').click()">IMPORT BACKUP</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"><p><button class="ghost" onclick="resetData()">RESET ALL DATA</button></p></div>
-<div class="tiny muted" style="text-align:center;padding:10px">PROJECT K v1.0 · LOCAL-FIRST · BUILD YOUR REAL STATS</div></section>
+<div class="tiny muted" style="text-align:center;padding:10px">PROJECT K v1.1 · LOCAL-FIRST · BUILD YOUR REAL STATS</div></section>
 </main><div id="toast"></div>
 <script>
 const KEY='projectK_v1_data';
-const defaults=()=>({xp:0,coins:0,completed:0,days:{},history:[],missions:[{id:'q1',name:'GATE focused study',xp:50,stat:'INT'},{id:'q2',name:'Planned physical activity',xp:30,stat:'STR'},{id:'q3',name:'Read or learn something',xp:20,stat:'INT'},{id:'q4',name:'Mindful observation',xp:15,stat:'OBS'},{id:'q5',name:'Daily review & plan',xp:15,stat:'DIS'}],done:{},stats:{STR:1,INT:1,DIS:1,FOC:1,OBS:1,SOC:1,STRAT:1},unlocked:[],bossCount:0,bossWeek:0,bosses:[],rewards:[{name:'Short entertainment break',cost:20},{name:'Favourite snack / treat',cost:35},{name:'Hobby time',cost:45}],reminders:[],activity:[]});
-let data;try{data={...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){data=defaults()}
+const defaults=()=>({profile:{name:'PLAYER ONE',avatar:'🧑‍🚀'},xp:0,coins:0,completed:0,days:{},history:[],missions:[{id:'q1',name:'GATE focused study',xp:50,stat:'INT'},{id:'q2',name:'Planned physical activity',xp:30,stat:'STR'},{id:'q3',name:'Read or learn something',xp:20,stat:'INT'},{id:'q4',name:'Mindful observation',xp:15,stat:'OBS'},{id:'q5',name:'Daily review & plan',xp:15,stat:'DIS'}],done:{},stats:{STR:1,INT:1,DIS:1,FOC:1,OBS:1,SOC:1,STRAT:1},unlocked:[],bossCount:0,bossWeek:0,bosses:[],rewards:[{name:'Short entertainment break',cost:20},{name:'Favourite snack / treat',cost:35},{name:'Hobby time',cost:45}],reminders:[],activity:[]});
+let data;try{data={...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')};data.profile={...defaults().profile,...(data.profile||{})}}catch(e){data=defaults()}
 const todayKey=()=>new Date().toLocaleDateString('en-CA');let today=todayKey();if(!data.done[today])data.done[today]=[];
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
 function level(){return Math.floor(data.xp/100)+1}function rank(){let l=level();return l>=30?['S','MASTER']:l>=20?['A','ELITE']:l>=12?['B','ADVANCED']:l>=7?['C','DEVELOPING']:l>=3?['D','FOUNDATION']:['E','AWAKENING']}
-function award(xp,stat,reason){data.xp+=xp;data.coins+=Math.max(1,Math.floor(xp/5));if(stat)data.stats[stat]=(data.stats[stat]||1)+1;data.activity.unshift({date:new Date().toLocaleString(),text:reason,xp});data.activity=data.activity.slice(0,30);toast('QUEST CLEARED · +'+xp+' XP');}
+function award(xp,stat,reason){const oldLevel=level();data.xp+=xp;const newLevel=level();if(newLevel>oldLevel){setTimeout(()=>toast('LEVEL UP · LEVEL '+newLevel),900);document.getElementById('characterCard')?.classList.add('levelup');}data.coins+=Math.max(1,Math.floor(xp/5));if(stat)data.stats[stat]=(data.stats[stat]||1)+1;data.activity.unshift({date:new Date().toLocaleString(),text:reason,xp});data.activity=data.activity.slice(0,30);toast('QUEST CLEARED · +'+xp+' XP');}
 function complete(id){let list=data.done[today]||[];if(list.includes(id))return;let m=data.missions.find(x=>x.id===id);if(!m)return;list.push(id);data.done[today]=list;data.completed++;data.days[today]=true;award(m.xp,m.stat,m.name);save()}
 function addMission(){let name=document.getElementById('missionName').value.trim(),xp=Math.max(5,Math.min(100,Number(document.getElementById('missionXP').value)||25)),stat=document.getElementById('missionStat').value;if(!name)return toast('Enter a mission name');data.missions.push({id:'m'+Date.now(),name,xp,stat});document.getElementById('missionName').value='';save();toast('MISSION ADDED')}
 function showTab(t){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===t));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));render();window.scrollTo(0,0)}
@@ -75,7 +112,30 @@ function setReminder(){let t=document.getElementById('reminderTime').value,txt=d
 function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='project-k-backup.json';a.click();URL.revokeObjectURL(u)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data={...defaults(),...JSON.parse(r.result)};save();toast('BACKUP IMPORTED')}catch(x){toast('Invalid backup file')}};r.readAsText(f)}
 function resetData(){if(confirm('Permanently reset all PROJECT K data on this device? Export a backup first if needed.')){data=defaults();save();toast('SYSTEM RESET')}}
-function render(){today=todayKey();let r=rank(),done=data.done[today]||[],todayXP=data.activity.filter(a=>a.date.startsWith(new Date().toLocaleDateString())).reduce((s,a)=>s+a.xp,0);document.getElementById('rankBig').textContent=r[0];document.getElementById('rankName').textContent=r[1];document.getElementById('level').textContent=String(level()).padStart(2,'0');document.getElementById('skillLevel').textContent=String(level()).padStart(2,'0');document.getElementById('totalxp').textContent=data.xp+' TOTAL XP';document.getElementById('xptext').textContent=(data.xp%100)+' / 100 XP';document.getElementById('xpfill').style.width=(data.xp%100)+'%';document.getElementById('today').textContent=new Date().toLocaleDateString();document.getElementById('doneCount').textContent=done.length+'/'+data.missions.length;document.getElementById('todayXP').textContent=todayXP;document.getElementById('coins').textContent=data.coins;document.getElementById('streak').textContent=Object.keys(data.days).length;document.getElementById('questProgress').textContent=Math.round(done.length/Math.max(1,data.missions.length)*100)+'%';document.getElementById('questFill').style.width=(done.length/Math.max(1,data.missions.length)*100)+'%';
+
+function chooseAvatar(avatar,btn){
+ data.profile.avatar=avatar;
+ document.querySelectorAll('.avatar-choice').forEach(x=>x.classList.remove('selected'));
+ if(btn)btn.classList.add('selected');
+ document.getElementById('avatarDisplay').textContent=avatar;
+}
+function saveProfile(){
+ const n=document.getElementById('playerNameInput').value.trim();
+ if(n)data.profile.name=n.toUpperCase();
+ save();toast('PLAYER PROFILE UPDATED');
+}
+
+function render(){today=todayKey();let r=rank(),done=data.done[today]||[],todayXP=data.activity.filter(a=>a.date.startsWith(new Date().toLocaleDateString())).reduce((s,a)=>s+a.xp,0);
+document.getElementById('avatarDisplay').textContent=data.profile.avatar||'🧑‍🚀';
+document.getElementById('playerNameDisplay').textContent=data.profile.name||'PLAYER ONE';
+document.getElementById('playerNameInput').value=data.profile.name||'PLAYER ONE';
+document.querySelectorAll('.avatar-choice').forEach(b=>b.classList.toggle('selected',b.textContent.trim()===(data.profile.avatar||'🧑‍🚀')));
+document.getElementById('characterMeta').textContent=r[0]+'-RANK · '+r[1];
+const rankBounds={'E':[1,3],'D':[3,7],'C':[7,12],'B':[12,20],'A':[20,30],'S':[30,40]};
+const bounds=rankBounds[r[0]]||[30,40],rankPct=Math.max(0,Math.min(100,((level()-bounds[0])/(bounds[1]-bounds[0]))*100));
+document.getElementById('rankProgressText').textContent=Math.round(rankPct)+'%';
+document.getElementById('rankProgressFill').style.width=rankPct+'%';
+document.getElementById('rankBig').textContent=r[0];document.getElementById('rankName').textContent=r[1];document.getElementById('level').textContent=String(level()).padStart(2,'0');document.getElementById('skillLevel').textContent=String(level()).padStart(2,'0');document.getElementById('totalxp').textContent=data.xp+' TOTAL XP';document.getElementById('xptext').textContent=(data.xp%100)+' / 100 XP';document.getElementById('xpfill').style.width=(data.xp%100)+'%';document.getElementById('today').textContent=new Date().toLocaleDateString();document.getElementById('doneCount').textContent=done.length+'/'+data.missions.length;document.getElementById('todayXP').textContent=todayXP;document.getElementById('coins').textContent=data.coins;document.getElementById('streak').textContent=Object.keys(data.days).length;document.getElementById('questProgress').textContent=Math.round(done.length/Math.max(1,data.missions.length)*100)+'%';document.getElementById('questFill').style.width=(done.length/Math.max(1,data.missions.length)*100)+'%';
 let qhtml=data.missions.map(m=>`<div class="quest"><input type="checkbox" ${done.includes(m.id)?'checked':''} onchange="complete('${m.id}')" ${done.includes(m.id)?'disabled':''}><div class="questinfo"><strong>${esc(m.name)}</strong><small>${m.stat} · ${done.includes(m.id)?'CLEARED':'AVAILABLE'}</small></div><span class="xp">+${m.xp} XP</span></div>`).join('');document.getElementById('questList').innerHTML=qhtml||'<div class="empty">No missions yet.</div>';document.getElementById('homeQuests').innerHTML=data.missions.slice(0,3).map(m=>`<div class="quest"><div class="questinfo"><strong>${esc(m.name)}</strong><small>${done.includes(m.id)?'CLEARED':'PENDING'}</small></div><span class="xp">+${m.xp} XP</span></div>`).join('');
 document.getElementById('statGrid').innerHTML=Object.entries(data.stats).map(([k,v])=>`<div class="stat"><strong>${v}</strong><small>${k}</small></div>`).join('');document.getElementById('points').textContent=Math.floor(data.xp/200);document.getElementById('skillTree').innerHTML=skillDefs.map((s,i)=>`<div class="skill ${data.unlocked.includes(i)?'':'locked'}"><div class="row"><strong>${s[1]}</strong><span class="pill">${s[0]}</span></div><p>${s[2]}</p><button class="${data.unlocked.includes(i)?'ghost':'primary'}" ${data.unlocked.includes(i)?'disabled':''} onclick="unlockSkill(${i})">${data.unlocked.includes(i)?'UNLOCKED':'UNLOCK · '+s[3]+' QUESTS'}</button></div>`).join('');
 let wk=Math.floor(Date.now()/604800000);if(data.bossWeek!==wk){data.bossWeek=wk;data.bossCount=0}document.getElementById('bossFill').style.width=(data.bossCount/5*100)+'%';document.getElementById('bossText').textContent=data.bossCount+' / 5 sessions';document.getElementById('customBosses').innerHTML=data.bosses.map((b,i)=>`<div class="item"><div style="flex:1"><strong>${esc(b.name)}</strong><div class="tiny muted">${esc(b.goal)}</div></div><button ${b.done?'disabled':''} onclick="finishBoss(${i})">${b.done?'CLEARED':'CLEAR'}</button></div>`).join('');
